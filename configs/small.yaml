@@ -1,0 +1,23 @@
+# Small, fast variant used by tests, CI and the quickstart.
+# Starts just before a March roll so rolls are exercised in 15 sessions.
+extends: default.yaml
+
+market:
+  start_date: 2024-03-01
+  n_sessions: 15
+  events:
+    probability: 0.3
+
+research:
+  walkforward:
+    n_folds: 3
+    min_train_sessions: 6
+    purge_sessions: 1
+    embargo_sessions: 1
+  bootstrap:
+    n_resamples: 200
+  pbo_blocks: 4
+  sensitivity:
+    fee_multipliers: [0.0, 1.0, 2.0]
+    latencies_ms: [0, 50, 1000]
+    order_sizes: [1, 10]

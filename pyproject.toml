@@ -1,0 +1,88 @@
+[project]
+name = "edgecosts"
+version = "0.1.0"
+description = "Execution-aware research platform for intraday futures: does the edge survive fills, queues, latency and fees?"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+license = { text = "MIT" }
+dependencies = [
+    "matplotlib>=3.11.2",
+    "numpy>=2.5.5",
+    "pandas>=3.1.2",
+    "pyarrow>=26.0.1",
+    "pydantic>=2.14.4",
+    "pyyaml>=6.0.4",
+    "scipy>=1.18.1",
+    "typer>=0.29.3",
+    "vectorbt>=1.2.2",
+]
+
+[project.scripts]
+edgecosts = "edgecosts.cli:app"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/edgecosts"]
+
+[dependency-groups]
+dev = [
+    "hypothesis>=6.173.0",
+    "ipykernel>=7.4.0",
+    "mypy>=2.4.1",
+    "nbclient>=0.11.0",
+    "nbformat>=5.11.1",
+    "pandas-stubs>=3.1.2.261202",
+    "pre-commit>=4.7.0",
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.17.7",
+    "types-pyyaml>=6.0.12.20261206",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+extend-exclude = ["notebooks"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "N", "SIM", "C4", "RUF", "PT", "NPY", "PD", "C90"]
+ignore = [
+    "N803",   # math-style argument names (T, N) mirror the papers
+    "N806",
+]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["PD", "NPY002"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_unreachable = true
+files = ["src/edgecosts"]
+plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = ["vectorbt.*", "scipy.*", "numba.*", "pyarrow.*", "nbclient.*", "nbformat.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+markers = ["slow: end-to-end tests on a multi-session dataset"]
+filterwarnings = ["ignore::DeprecationWarning:vectorbt.*"]
+
+[tool.coverage.run]
+source = ["src/edgecosts"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+exclude_also = ["if TYPE_CHECKING:", "raise NotImplementedError", "@overload"]

@@ -1,0 +1,135 @@
+# edge-after-costs default configuration.
+# Every value here is fictional and documented in docs/data.md.
+# The research run behind docs/report.md uses this file unchanged with seed 7.
+
+seed: 7
+
+contract:
+  root: EAX
+  description: "EAX fictional equity-index future (synthetic, not a real product)"
+  tick_size: 0.25          # index points; 0.25 is exact in binary floating point
+  multiplier: 25.0         # currency per index point -> tick value 6.25
+  currency: USD
+  fees:                    # per contract, per side
+    exchange: 0.80
+    clearing: 0.15
+    broker: 0.45
+  expiry_months: [3, 6, 9, 12]
+  expiry_weekday: 4        # Friday
+  expiry_nth_weekday: 3    # third Friday of the expiry month
+  roll_days_before_expiry: 8
+  listing_lead_sessions: 5 # the next contract starts trading 5 sessions before the roll
+
+session:
+  open_time: "09:30:00"
+  close_time: "16:00:00"
+  bar_seconds: 10
+
+market:
+  start_date: 2024-01-02
+  n_sessions: 500
+  initial_price: 5000.0
+  annual_vol: 0.16
+  overnight_var_share: 0.2
+  carry_rate: 0.03
+  profile:
+    open_amplitude: 1.5
+    open_decay_minutes: 25
+    close_amplitude: 0.8
+    close_decay_minutes: 20
+  regimes:
+    vol_multipliers: [0.75, 1.0, 1.7]
+    stay_probability: 0.92
+  stoch_vol:
+    half_life_minutes: 30
+    stationary_sd: 0.25
+  events:
+    probability: 0.15
+    release_time: "10:00:00"
+    jump_sd_bps: 20
+    vol_multiplier: 3.0
+    decay_minutes: 10
+    pre_event_minutes: 2
+    spread_multiplier: 2.0
+    depth_multiplier: 0.4
+  spread:
+    base_ticks: 1.0
+    vol_elasticity: 1.5
+    noise_sd: 0.25
+    max_ticks: 8
+    deferred_extra_ticks: 1.0
+  depth:
+    mean_contracts: 40
+    vol_elasticity: -1.0
+    noise_sd: 0.4
+    deferred_multiplier: 0.3
+  volume:
+    mean_per_bar: 60
+    vol_elasticity: 1.0
+    noise_sd: 0.5
+    mean_trade_size: 2.0
+  flow:
+    half_life_minutes: 3.0
+    predictive_strength: 0.025
+    noise_flow_impact: 0.35
+    informed_weight: 0.8
+    imbalance_gain: 1.2
+  noise:
+    mid_noise_ticks: 0.5
+    persistence: 0.3
+
+execution:
+  latency_ms: 50
+  taker:
+    impact_coef_ticks: 0.5
+  maker:
+    touch_volume_share: 0.35
+    queue_cancel_rate: 0.05
+    timeout_bars: 30
+    reprice: true
+    exit_timeout_action: cross
+
+rules:
+  warmup_minutes: 5
+  no_entry_last_minutes: 15
+  flat_last_minutes: 5
+  event_blackout_minutes: 5
+
+# Hypotheses and parameter grids, declared before any backtest was run.
+# `execution` is each strategy's pre-declared realistic execution style.
+strategies:
+  ofi_momentum:
+    execution: taker
+    grid:
+      lookback_minutes: [1, 2, 5]
+      entry_z: [1.0, 1.5, 2.0]
+      hold_minutes: [2, 5, 10]
+  opening_range_breakout:
+    execution: taker
+    grid:
+      range_minutes: [15, 30, 60]
+      buffer_ticks: [0, 4, 8]
+      max_hold_minutes: [30, 90, 360]
+  vwap_reversion:
+    execution: maker
+    grid:
+      band_z: [1.5, 2.0, 2.5]
+      vol_window_minutes: [10, 30, 60]
+      max_hold_minutes: [5, 15, 30]
+
+research:
+  walkforward:
+    n_folds: 6
+    min_train_sessions: 150
+    scheme: expanding
+    purge_sessions: 1
+    embargo_sessions: 2
+  bootstrap:
+    n_resamples: 2000
+    confidence: 0.95
+    seed: 11
+  pbo_blocks: 10
+  sensitivity:
+    fee_multipliers: [0.0, 0.5, 1.0, 1.5, 2.0, 3.0]
+    latencies_ms: [0, 10, 50, 100, 250, 1000, 5000]
+    order_sizes: [1, 5, 10, 25, 50, 100]
