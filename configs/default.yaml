@@ -73,7 +73,7 @@ market:
     predictive_strength: 0.025
     noise_flow_impact: 0.35
     informed_weight: 0.8
-    imbalance_gain: 1.2
+    imbalance_gain: 0.6
   noise:
     mid_noise_ticks: 0.5
     persistence: 0.3

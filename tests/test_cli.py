@@ -1,0 +1,39 @@
+from __future__ import annotations
+
+from pathlib import Path
+
+from typer.testing import CliRunner
+
+from edgecosts.cli import app
+from tests.conftest import CONFIGS
+
+runner = CliRunner()
+SMALL = str(CONFIGS / "small.yaml")
+
+
+def test_version() -> None:
+    result = runner.invoke(app, ["version"])
+    assert result.exit_code == 0
+    assert result.output.strip()
+
+
+def test_validate() -> None:
+    result = runner.invoke(app, ["validate", "--config", SMALL])
+    assert result.exit_code == 0, result.output
+    assert "fingerprint" in result.output
+
+
+def test_generate_writes_parquet(tmp_path: Path) -> None:
+    out = tmp_path / "market"
+    result = runner.invoke(app, ["generate", "--config", SMALL, "--out", str(out)])
+    assert result.exit_code == 0, result.output
+    assert (out / "bars.parquet").exists()
+    assert (out / "manifest.json").exists()
+    assert "15 sessions" in result.output
+
+
+def test_generate_seed_override_changes_data(tmp_path: Path) -> None:
+    a, b = tmp_path / "a", tmp_path / "b"
+    runner.invoke(app, ["generate", "--config", SMALL, "--out", str(a)])
+    runner.invoke(app, ["generate", "--config", SMALL, "--out", str(b), "--seed", "99"])
+    assert (a / "bars.parquet").read_bytes() != (b / "bars.parquet").read_bytes()

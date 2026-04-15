@@ -160,7 +160,7 @@ class FlowSignalSpec(_Frozen):
     predictive_strength: float = Field(default=0.025, ge=0.0, lt=0.5)
     noise_flow_impact: float = Field(default=0.35, ge=0.0, lt=0.9)
     informed_weight: float = Field(default=0.8, ge=0.0)
-    imbalance_gain: float = Field(default=1.2, gt=0.0)
+    imbalance_gain: float = Field(default=0.6, gt=0.0)
 
 
 class NoiseSpec(_Frozen):
