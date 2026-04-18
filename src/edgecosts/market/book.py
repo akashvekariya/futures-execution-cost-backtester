@@ -72,6 +72,35 @@ def _depth(block: ContractBlock, market: MarketSpec, rng: np.random.Generator) -
     return np.asarray(np.maximum(round_half_up(scale * _lognormal(rng, spec.noise_sd, n)), 1))
 
 
+def _range_ticks(
+    bid_t: FloatArray,
+    ask_t: FloatArray,
+    first_bar: np.ndarray,
+    wick: tuple[FloatArray, FloatArray],
+    sizes: tuple[FloatArray, FloatArray],
+    volumes: Volumes,
+) -> tuple[FloatArray, FloatArray]:
+    """Traded high/low in ticks, consistent with volume and displayed depth.
+
+    Prints span the touch levels seen at the start and end of the bar. A wick
+    beyond them needs aggressive volume to consume whole queues: it reaches at
+    most ``floor(aggressive volume / displayed depth)`` extra levels, however
+    far the latent mid wandered inside the bar.
+    """
+    up_ticks, down_ticks = wick
+    bid_size, ask_size = sizes
+    prev_bid = np.where(first_bar, bid_t, np.roll(bid_t, 1))
+    prev_ask = np.where(first_bar, ask_t, np.roll(ask_t, 1))
+    depth_levels_up = np.floor(volumes.buy / np.maximum(ask_size, 1))
+    depth_levels_down = np.floor(volumes.sell / np.maximum(bid_size, 1))
+    high_t = np.maximum(prev_ask, ask_t) + np.minimum(up_ticks, depth_levels_up)
+    low_t = np.minimum(prev_bid, bid_t) - np.minimum(down_ticks, depth_levels_down)
+    # without aggressors on a side there is no print beyond the closing quote
+    high_t = np.where(volumes.buy > 0, high_t, ask_t)
+    low_t = np.where(volumes.sell > 0, low_t, bid_t)
+    return high_t, low_t
+
+
 def quote_block(
     block: ContractBlock,
     volumes: Volumes,
@@ -86,18 +115,16 @@ def quote_block(
     )
     mid = block.fair + noise
     spread = _spread_ticks(block, market, streams.spread)
-
     bid_t = round_half_up(mid / tick - spread / 2.0)
     ask_t = bid_t + spread
+    bid_size = _depth(block, market, streams.depth)
+    ask_size = _depth(block, market, streams.depth)
 
     prev_mid = np.where(block.first_bar, mid, np.roll(mid, 1))
     up = bridge_excursion(prev_mid, mid, block.sigma_price, streams.extremes.random(size=n))
     down = bridge_excursion(prev_mid, mid, block.sigma_price, streams.extremes.random(size=n))
-    high_t = round_half_up(np.maximum(prev_mid, mid) / tick + up / tick + spread / 2.0)
-    low_t = round_half_up(np.minimum(prev_mid, mid) / tick - down / tick - spread / 2.0)
-    # without aggressors on a side there is no print beyond the closing quote
-    high_t = np.where(volumes.buy > 0, high_t, ask_t)
-    low_t = np.where(volumes.sell > 0, low_t, bid_t)
+    wick = (np.floor(up / tick), np.floor(down / tick))
+    high_t, low_t = _range_ticks(bid_t, ask_t, block.first_bar, wick, (bid_size, ask_size), volumes)
 
     buy_share = volumes.buy / np.maximum(volumes.volume, 1)
     last_t = np.where(streams.last.random(size=n) < buy_share, ask_t, bid_t)
@@ -105,8 +132,8 @@ def quote_block(
     return {
         "bid": bid_t * tick,
         "ask": ask_t * tick,
-        "bid_size": _depth(block, market, streams.depth).astype(np.int32),
-        "ask_size": _depth(block, market, streams.depth).astype(np.int32),
+        "bid_size": bid_size.astype(np.int32),
+        "ask_size": ask_size.astype(np.int32),
         "high": high_t * tick,
         "low": low_t * tick,
         "last": last_t * tick,

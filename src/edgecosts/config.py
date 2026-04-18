@@ -135,7 +135,7 @@ class SpreadSpec(_Frozen):
 
 
 class DepthSpec(_Frozen):
-    mean_contracts: float = Field(default=40.0, gt=0.0)
+    mean_contracts: float = Field(default=150.0, gt=0.0)
     vol_elasticity: float = Field(default=-1.0, le=0.0)
     noise_sd: float = Field(default=0.4, ge=0.0)
     deferred_multiplier: float = Field(default=0.3, gt=0.0, le=1.0)
@@ -157,14 +157,14 @@ class FlowSignalSpec(_Frozen):
     """
 
     half_life_minutes: float = Field(default=3.0, gt=0.0)
-    predictive_strength: float = Field(default=0.025, ge=0.0, lt=0.5)
+    predictive_strength: float = Field(default=0.05, ge=0.0, lt=0.5)
     noise_flow_impact: float = Field(default=0.35, ge=0.0, lt=0.9)
     informed_weight: float = Field(default=0.8, ge=0.0)
     imbalance_gain: float = Field(default=0.6, gt=0.0)
 
 
 class NoiseSpec(_Frozen):
-    mid_noise_ticks: float = Field(default=0.5, ge=0.0)
+    mid_noise_ticks: float = Field(default=0.3, ge=0.0)
     persistence: float = Field(default=0.3, ge=0.0, lt=1.0)
 
 
@@ -191,7 +191,7 @@ class TakerSpec(_Frozen):
 
 
 class MakerSpec(_Frozen):
-    touch_volume_share: float = Field(default=0.35, gt=0.0, le=1.0)
+    touch_volume_share: float = Field(default=0.5, gt=0.0, le=1.0)
     queue_cancel_rate: float = Field(default=0.05, ge=0.0, lt=1.0)
     timeout_bars: int = Field(default=30, ge=1)
     reprice: bool = True

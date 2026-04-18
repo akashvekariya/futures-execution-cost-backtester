@@ -10,7 +10,7 @@ from edgecosts.config import ContractSpec, FeeSchedule, SessionSpec, Settings, l
 
 def test_default_config_loads(default_settings: Settings) -> None:
     c = default_settings.contract
-    assert c.tick_value == pytest.approx(6.25)
+    assert c.tick_value == pytest.approx(10.0)
     assert c.fees.per_side == pytest.approx(1.40)
     assert default_settings.session.n_bars == 2340
     assert set(default_settings.strategies) == {

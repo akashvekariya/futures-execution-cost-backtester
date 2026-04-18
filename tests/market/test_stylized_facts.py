@@ -68,9 +68,9 @@ def test_planted_signal_is_weak_but_real(act: pd.DataFrame, medium_settings: Set
     ok = ofi.notna() & fwd.notna()
     ic = np.corrcoef(ofi[ok], fwd[ok])[0, 1]
     # weak: far from tradeable on its own, but clearly non-zero over 90k bars
-    assert 0.02 < ic < 0.10
-    kappa = medium_settings.market.flow.predictive_strength
-    assert kappa < 0.05
+    assert 0.03 < ic < 0.15
+    # a one-sigma informed flow moves the next bar by at most a tenth of its sd
+    assert medium_settings.market.flow.predictive_strength <= 0.1
 
 
 def test_truth_kappa_recovered(medium_market: MarketData, medium_settings: Settings) -> None:

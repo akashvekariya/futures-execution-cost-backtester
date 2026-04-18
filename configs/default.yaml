@@ -7,8 +7,8 @@ seed: 7
 contract:
   root: EAX
   description: "EAX fictional equity-index future (synthetic, not a real product)"
-  tick_size: 0.25          # index points; 0.25 is exact in binary floating point
-  multiplier: 25.0         # currency per index point -> tick value 6.25
+  tick_size: 1.0           # index points (~2 bp at 5000): a large-tick contract
+  multiplier: 10.0         # currency per index point -> tick value 10.00
   currency: USD
   fees:                    # per contract, per side
     exchange: 0.80
@@ -59,7 +59,7 @@ market:
     max_ticks: 8
     deferred_extra_ticks: 1.0
   depth:
-    mean_contracts: 40
+    mean_contracts: 150
     vol_elasticity: -1.0
     noise_sd: 0.4
     deferred_multiplier: 0.3
@@ -70,12 +70,12 @@ market:
     mean_trade_size: 2.0
   flow:
     half_life_minutes: 3.0
-    predictive_strength: 0.025
+    predictive_strength: 0.05
     noise_flow_impact: 0.35
     informed_weight: 0.8
     imbalance_gain: 0.6
   noise:
-    mid_noise_ticks: 0.5
+    mid_noise_ticks: 0.3
     persistence: 0.3
 
 execution:
@@ -83,7 +83,7 @@ execution:
   taker:
     impact_coef_ticks: 0.5
   maker:
-    touch_volume_share: 0.35
+    touch_volume_share: 0.5
     queue_cancel_rate: 0.05
     timeout_bars: 30
     reprice: true

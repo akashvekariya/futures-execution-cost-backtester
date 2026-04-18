@@ -11,7 +11,7 @@ from tests.golden_utils import check_golden
 
 def market_summary(market: MarketData) -> dict[str, Any]:
     bars = market.bars
-    spread = ((bars["ask"] - bars["bid"]) / 0.25).round().astype(int)
+    spread = (bars["ask"] - bars["bid"]).round().astype(int)  # tick size is 1.0
     return {
         "rows": len(bars),
         "contracts": sorted(bars["contract"].astype(str).unique().tolist()),
