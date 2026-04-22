@@ -4,10 +4,14 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pandas as pd
 import pytest
 
 from edgecosts.config import Settings, load_settings
+from edgecosts.execution.base import MarketView
+from edgecosts.market.continuous import active_bars
 from edgecosts.market.generator import MarketData, generate_market
+from edgecosts.strategies.base import StrategyContext
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIGS = ROOT / "configs"
@@ -38,3 +42,20 @@ def medium_settings(default_settings: Settings) -> Settings:
 @pytest.fixture(scope="session")
 def medium_market(medium_settings: Settings) -> MarketData:
     return generate_market(medium_settings)
+
+
+@pytest.fixture(scope="session")
+def small_active(small_market: MarketData) -> pd.DataFrame:
+    return active_bars(small_market.bars)
+
+
+@pytest.fixture(scope="session")
+def small_ctx(small_settings: Settings, small_market: MarketData) -> StrategyContext:
+    return StrategyContext.from_settings(small_settings, small_market.events)
+
+
+@pytest.fixture(scope="session")
+def small_view(small_active: pd.DataFrame, small_settings: Settings) -> MarketView:
+    return MarketView.from_bars(
+        small_active, small_settings.contract.tick_size, small_settings.session.bar_seconds
+    )

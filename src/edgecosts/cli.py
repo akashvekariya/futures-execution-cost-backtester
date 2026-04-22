@@ -57,3 +57,43 @@ def generate(
         f"(seed {settings.seed}, config {settings.fingerprint()}) "
         f"in {time.perf_counter() - start:.1f}s -> {out}"
     )
+
+
+def _parse_params(raw: list[str]) -> dict[str, float]:
+    params: dict[str, float] = {}
+    for item in raw:
+        key, sep, value = item.partition("=")
+        if not sep:
+            raise typer.BadParameter(f"expected key=value, got {item!r}")
+        params[key.strip()] = float(value)
+    return params
+
+
+@app.command()
+def backtest(
+    strategy: Annotated[str, typer.Option("--strategy", "-s")] = "ofi_momentum",
+    config: ConfigOpt = DEFAULT_CONFIG,
+    data: Annotated[Path, typer.Option("--data", "-d")] = Path("data/market"),
+    param: Annotated[list[str] | None, typer.Option("--param", "-p", help="key=value")] = None,
+    seed: SeedOpt = None,
+) -> None:
+    """Backtest one strategy configuration under every standard fill model."""
+    from edgecosts.backtest.data import load_research_data
+    from edgecosts.backtest.engine import run_backtest
+    from edgecosts.execution.factory import standard_models
+    from edgecosts.strategies import config_id, get_strategy, param_grid
+
+    settings = _settings(config, seed)
+    if strategy not in settings.strategies:
+        raise typer.BadParameter(f"{strategy!r} is not in the config's strategies")
+    params = param_grid(settings.strategies[strategy])[0] | _parse_params(param or [])
+    rd = load_research_data(data, settings)
+    target = get_strategy(strategy)(rd.bars, params, rd.ctx)
+    typer.echo(config_id(strategy, params))
+    typer.echo(f"{'model':<15}{'trades':>8}{'edge(t)':>9}{'move(t)':>9}{'sharpe':>8}{'pnl':>12}")
+    for label, model in standard_models(settings).items():
+        s = run_backtest(rd.view, target, model, settings.contract).summary
+        typer.echo(
+            f"{label:<15}{s['trades']:>8.0f}{s['edge_ticks']:>9.3f}{s['gross_move_ticks']:>9.3f}"
+            f"{s['sharpe_ann']:>8.2f}{s['total_pnl']:>12,.0f}"
+        )

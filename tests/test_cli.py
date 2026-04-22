@@ -37,3 +37,39 @@ def test_generate_seed_override_changes_data(tmp_path: Path) -> None:
     runner.invoke(app, ["generate", "--config", SMALL, "--out", str(a)])
     runner.invoke(app, ["generate", "--config", SMALL, "--out", str(b), "--seed", "99"])
     assert (a / "bars.parquet").read_bytes() != (b / "bars.parquet").read_bytes()
+
+
+def test_backtest_runs_every_model(tmp_path: Path) -> None:
+    out = tmp_path / "market"
+    runner.invoke(app, ["generate", "--config", SMALL, "--out", str(out)])
+    result = runner.invoke(
+        app,
+        [
+            "backtest",
+            "--config",
+            SMALL,
+            "--data",
+            str(out),
+            "--strategy",
+            "ofi_momentum",
+            "--param",
+            "entry_z=1.0",
+        ],
+    )
+    assert result.exit_code == 0, result.output
+    for label in ("naive", "taker", "taker+latency", "maker", "maker+latency"):
+        assert label in result.output
+    assert "entry_z=1" in result.output
+
+
+def test_backtest_rejects_bad_input(tmp_path: Path) -> None:
+    out = tmp_path / "market"
+    runner.invoke(app, ["generate", "--config", SMALL, "--out", str(out)])
+    bad_strategy = runner.invoke(
+        app, ["backtest", "--config", SMALL, "--data", str(out), "--strategy", "nope"]
+    )
+    assert bad_strategy.exit_code != 0
+    bad_param = runner.invoke(
+        app, ["backtest", "--config", SMALL, "--data", str(out), "--param", "entry_z"]
+    )
+    assert bad_param.exit_code != 0

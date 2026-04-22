@@ -1,0 +1,98 @@
+{
+  "ofi_momentum": {
+    "maker": {
+      "edge_ticks": -0.145979,
+      "fees": 814.8,
+      "total_pnl": -424.800003,
+      "trades": 291.0
+    },
+    "maker+latency": {
+      "edge_ticks": -0.149416,
+      "fees": 814.8,
+      "total_pnl": -434.800003,
+      "trades": 291.0
+    },
+    "naive": {
+      "edge_ticks": 0.578333,
+      "fees": 0.0,
+      "total_pnl": 1735.0,
+      "trades": 300.0
+    },
+    "taker": {
+      "edge_ticks": -0.939149,
+      "fees": 840.0,
+      "total_pnl": -2817.447867,
+      "trades": 300.0
+    },
+    "taker+latency": {
+      "edge_ticks": -0.939148,
+      "fees": 840.0,
+      "total_pnl": -2817.444023,
+      "trades": 300.0
+    }
+  },
+  "opening_range_breakout": {
+    "maker": {
+      "edge_ticks": 0.386667,
+      "fees": 33.6,
+      "total_pnl": 46.4,
+      "trades": 12.0
+    },
+    "maker+latency": {
+      "edge_ticks": 0.386667,
+      "fees": 33.6,
+      "total_pnl": 46.4,
+      "trades": 12.0
+    },
+    "naive": {
+      "edge_ticks": 0.25,
+      "fees": 0.0,
+      "total_pnl": 30.0,
+      "trades": 12.0
+    },
+    "taker": {
+      "edge_ticks": -1.536853,
+      "fees": 33.6,
+      "total_pnl": -184.4224,
+      "trades": 12.0
+    },
+    "taker+latency": {
+      "edge_ticks": -1.536853,
+      "fees": 33.6,
+      "total_pnl": -184.4224,
+      "trades": 12.0
+    }
+  },
+  "vwap_reversion": {
+    "maker": {
+      "edge_ticks": -2.070323,
+      "fees": 173.6,
+      "total_pnl": -1283.600001,
+      "trades": 62.0
+    },
+    "maker+latency": {
+      "edge_ticks": -2.054194,
+      "fees": 173.6,
+      "total_pnl": -1273.600001,
+      "trades": 62.0
+    },
+    "naive": {
+      "edge_ticks": -0.888889,
+      "fees": 0.0,
+      "total_pnl": -560.0,
+      "trades": 63.0
+    },
+    "taker": {
+      "edge_ticks": -2.528547,
+      "fees": 176.4,
+      "total_pnl": -1592.984297,
+      "trades": 63.0
+    },
+    "taker+latency": {
+      "edge_ticks": -2.544505,
+      "fees": 176.4,
+      "total_pnl": -1603.037851,
+      "trades": 63.0
+    }
+  }
+}
