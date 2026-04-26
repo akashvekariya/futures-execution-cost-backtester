@@ -73,3 +73,29 @@ def test_backtest_rejects_bad_input(tmp_path: Path) -> None:
         app, ["backtest", "--config", SMALL, "--data", str(out), "--param", "entry_z"]
     )
     assert bad_param.exit_code != 0
+
+
+def test_walkforward_writes_summary(tmp_path: Path) -> None:
+    data, results = tmp_path / "market", tmp_path / "results"
+    runner.invoke(app, ["generate", "--config", SMALL, "--out", str(data)])
+    result = runner.invoke(
+        app, ["walkforward", "--config", SMALL, "--data", str(data), "--out", str(results)]
+    )
+    assert result.exit_code == 0, result.output
+    assert (results / "summary.json").exists()
+    assert "ofi_momentum" in result.output
+    dev = runner.invoke(
+        app,
+        [
+            "walkforward",
+            "--config",
+            SMALL,
+            "--data",
+            str(data),
+            "--out",
+            str(results),
+            "--seed",
+            "8",
+        ],
+    )
+    assert dev.exit_code != 0  # data was generated with seed 7: refuse to mix them

@@ -97,3 +97,39 @@ def backtest(
             f"{label:<15}{s['trades']:>8.0f}{s['edge_ticks']:>9.3f}{s['gross_move_ticks']:>9.3f}"
             f"{s['sharpe_ann']:>8.2f}{s['total_pnl']:>12,.0f}"
         )
+
+
+RuleOpt = Annotated[Path, typer.Option("--rule", exists=True, dir_okay=False)]
+DEFAULT_RULE = Path("docs/decision-rule.md")
+
+
+@app.command()
+def walkforward(
+    config: ConfigOpt = DEFAULT_CONFIG,
+    data: Annotated[Path, typer.Option("--data", "-d")] = Path("data/market"),
+    out: Annotated[Path, typer.Option("--out", "-o")] = Path("data/results"),
+    rule: RuleOpt = DEFAULT_RULE,
+    seed: SeedOpt = None,
+) -> None:
+    """Run the pre-registered study: grid x folds x fill models, DSR, PBO, bootstrap, stress."""
+    from edgecosts.backtest.data import load_research_data
+    from edgecosts.decision import load_rule
+    from edgecosts.research.study import run_study, save_study
+
+    settings = _settings(config, seed)
+    registered = load_rule(rule)
+    if settings.seed != registered.seed:
+        typer.echo(
+            f"note: seed {settings.seed} is not the pre-registered seed {registered.seed}; "
+            "treat this as a development run"
+        )
+    rd = load_research_data(data, settings)
+    study = run_study(rd, registered, log=typer.echo)
+    path = save_study(study, out)
+    typer.echo(f"study finished in {study.meta['seconds']}s -> {path}")
+    for name, st in study.strategies.items():
+        ev = st.evidence()
+        typer.echo(
+            f"{name:<24} gross {ev.gross_edge_ticks:+.3f}t  net {ev.net_edge_ticks:+.3f}t "
+            f"[{st.net_ci.low:+.3f}, {st.net_ci.high:+.3f}]  DSR {ev.dsr:.3f}  PBO {ev.pbo:.2f}"
+        )

@@ -51,6 +51,7 @@ extend-exclude = ["notebooks"]
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "N", "SIM", "C4", "RUF", "PT", "NPY", "PD", "C90"]
 ignore = [
+    "PD010",  # pivot (which asserts unique keys) is what we want, not pivot_table
     "N803",   # math-style argument names (T, N) mirror the papers
     "N806",
 ]
