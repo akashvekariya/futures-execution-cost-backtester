@@ -7,10 +7,13 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
+from edgecosts.backtest.data import ResearchData
 from edgecosts.config import Settings, load_settings
+from edgecosts.decision import load_rule
 from edgecosts.execution.base import MarketView
 from edgecosts.market.continuous import active_bars
 from edgecosts.market.generator import MarketData, generate_market
+from edgecosts.research.study import Study, run_study
 from edgecosts.strategies.base import StrategyContext
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -59,3 +62,10 @@ def small_view(small_active: pd.DataFrame, small_settings: Settings) -> MarketVi
     return MarketView.from_bars(
         small_active, small_settings.contract.tick_size, small_settings.session.bar_seconds
     )
+
+
+@pytest.fixture(scope="session")
+def small_study(small_market: MarketData, small_settings: Settings) -> Study:
+    """The whole pre-registered study on the small market (about ten seconds)."""
+    rd = ResearchData.from_market(small_market, small_settings)
+    return run_study(rd, load_rule(ROOT / "docs" / "decision-rule.md"), log=lambda _: None)

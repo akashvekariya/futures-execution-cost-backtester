@@ -7,20 +7,11 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from edgecosts.backtest.data import ResearchData
-from edgecosts.config import Settings
 from edgecosts.decision import decide, load_rule
-from edgecosts.market.generator import MarketData
 from edgecosts.research.grid import GridResult
 from edgecosts.research.sensitivity import breakeven
-from edgecosts.research.study import Study, load_summary, run_study, save_study
+from edgecosts.research.study import Study, load_summary, save_study
 from tests.conftest import ROOT
-
-
-@pytest.fixture(scope="session")
-def small_study(small_market: MarketData, small_settings: Settings) -> Study:
-    rd = ResearchData.from_market(small_market, small_settings)
-    return run_study(rd, load_rule(ROOT / "docs" / "decision-rule.md"), log=lambda _: None)
 
 
 def test_study_covers_every_strategy_and_trial(small_study: Study) -> None:

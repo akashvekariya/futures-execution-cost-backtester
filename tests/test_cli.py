@@ -99,3 +99,28 @@ def test_walkforward_writes_summary(tmp_path: Path) -> None:
         ],
     )
     assert dev.exit_code != 0  # data was generated with seed 7: refuse to mix them
+
+
+def test_report_command(tmp_path: Path) -> None:
+    data, results, docs = tmp_path / "market", tmp_path / "results", tmp_path / "docs"
+    runner.invoke(app, ["generate", "--config", SMALL, "--out", str(data)])
+    runner.invoke(
+        app, ["walkforward", "--config", SMALL, "--data", str(data), "--out", str(results)]
+    )
+    result = runner.invoke(
+        app,
+        [
+            "report",
+            "--config",
+            SMALL,
+            "--results",
+            str(results),
+            "--docs",
+            str(docs),
+            "--readme",
+            str(tmp_path / "README.md"),
+        ],
+    )
+    assert result.exit_code == 0, result.output
+    assert (docs / "report.md").exists()
+    assert "ofi_momentum" in result.output

@@ -133,3 +133,25 @@ def walkforward(
             f"{name:<24} gross {ev.gross_edge_ticks:+.3f}t  net {ev.net_edge_ticks:+.3f}t "
             f"[{st.net_ci.low:+.3f}, {st.net_ci.high:+.3f}]  DSR {ev.dsr:.3f}  PBO {ev.pbo:.2f}"
         )
+
+
+@app.command()
+def report(
+    config: ConfigOpt = DEFAULT_CONFIG,
+    results: Annotated[Path, typer.Option("--results", "-r")] = Path("data/results"),
+    rule: RuleOpt = DEFAULT_RULE,
+    docs: Annotated[Path, typer.Option("--docs")] = Path("docs"),
+    readme: Annotated[Path | None, typer.Option("--readme")] = Path("README.md"),
+    data: Annotated[Path | None, typer.Option("--data", "-d", help="unused; for make")] = None,
+    seed: SeedOpt = None,
+) -> None:
+    """Apply the pre-registered rule to saved results; write docs/report.md and figures."""
+    from edgecosts.decision import load_rule
+    from edgecosts.report.build import build_report
+
+    del data
+    settings = _settings(config, seed)
+    decisions = build_report(results, settings, load_rule(rule), rule, docs, readme)
+    for name, d in decisions.items():
+        typer.echo(f"{name:<24} {d.verdict}")
+    typer.echo(f"wrote {docs / 'report.md'} and figures in {docs / 'figures'}")
