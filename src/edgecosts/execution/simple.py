@@ -44,6 +44,10 @@ class NaiveFill:
     def name(self) -> str:
         return f"naive_{self.price_field}"
 
+    @property
+    def rests_orders(self) -> bool:
+        return False
+
     def fill(self, market: MarketView, target: FloatArray) -> Fills:
         qty = target_trades(market, target)
         price = market.mid if self.price_field == "mid" else market.last
@@ -60,6 +64,10 @@ class TakerFill:
     @property
     def name(self) -> str:
         return "taker"
+
+    @property
+    def rests_orders(self) -> bool:
+        return False
 
     def fill(self, market: MarketView, target: FloatArray) -> Fills:
         qty = target_trades(market, target)

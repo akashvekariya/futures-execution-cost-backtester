@@ -19,8 +19,9 @@ def maker(**kw: object) -> MakerFill:
 
 
 def test_fill_when_price_trades_through() -> None:
-    # bid stays 100, bar 2 prints 99.75: our resting bid at 100 is filled there
-    m = make_market([100] * 6, low=[100, 100.25, 99.75, 100, 100, 100], sell_volume=0)
+    # bid stays 100, bar 2 prints 99.75 on 5 lots of selling: our 1-lot bid at 100 fills
+    lows = [100, 100.25, 99.75, 100, 100, 100]
+    m = make_market([100] * 6, low=lows, sell_volume=[0, 0, 5, 0, 0, 0])
     fills = maker().fill(m, np.array([1.0, 1, 1, 1, 1, 0]))
     assert fills.qty[2] == 1
     assert fills.price[2] == 100.0
@@ -79,7 +80,7 @@ def test_exit_timeout_cancel_leaves_position_to_session_end() -> None:
 def test_reprice_rejoins_at_the_new_touch() -> None:
     bids = [100.0, 100.25, 100.5, 100.5, 100.5, 100.5]
     lows = [100.0, 100.25, 100.5, 100.25, 100.5, 100.5]
-    m = make_market(bids, low=lows, sell_volume=0)
+    m = make_market(bids, low=lows, sell_volume=[0, 0, 0, 5, 0, 0])
     fills = maker(timeout_bars=10).fill(m, np.array([1.0, 1, 1, 1, 1, 0]))
     assert fills.stats.cancels >= 2  # two cancel-and-replace steps up the book
     assert fills.qty[3] == 1
@@ -110,7 +111,29 @@ def test_forced_flatten_at_session_end() -> None:
 
 
 def test_sell_side_mirrors_buy_side() -> None:
-    m = make_market([100] * 6, high=[100.25, 100.25, 100.5, 100.25, 100.25, 100.25], buy_volume=0)
+    highs = [100.25, 100.25, 100.5, 100.25, 100.25, 100.25]
+    m = make_market([100] * 6, high=highs, buy_volume=[0, 0, 5, 0, 0, 0])
     fills = maker().fill(m, np.array([-1.0, -1, -1, -1, -1, 0]))
     assert fills.qty[2] == -1
     assert fills.price[2] == 100.25  # rested at the ask
+
+
+def test_large_order_needs_volume_even_on_trade_through() -> None:
+    lows = [100, 99.75, 99.75, 99.75, 99.75, 100]
+    m = make_market([100] * 6, low=lows, sell_volume=[0, 20, 20, 20, 20, 0])
+    small = maker(timeout_bars=10).fill(m, np.array([1.0, 1, 1, 1, 1, 0]))
+    big = maker(timeout_bars=10).fill(m, np.array([50.0, 50, 50, 50, 50, 0]))
+    assert small.qty[1] == 1  # one print through us is plenty for one lot
+    assert big.qty[1] == 0
+    assert big.qty[3] == 50  # 20 + 20 + 20 lots of selling reach the 50-lot order
+
+
+def test_delayed_resting_order_ignores_prints_before_it_arrived() -> None:
+    from edgecosts.execution.latency import LatencyFill
+
+    # decision at bar 0, arrives in bar 1 (10 s latency); bar 1 itself dipped to 99.0
+    # *before* the order joined at its 100.0 close bid; nothing trades lower afterwards
+    lows = [100.0, 99.0, 100.0, 100.0, 100.0, 100.0]
+    m = make_market([100.0] * 6, low=lows, sell_volume=[0, 50, 0, 0, 0, 0])
+    fills = LatencyFill(maker(timeout_bars=10), latency_ms=10_000).fill(m, np.ones(6))
+    assert fills.stats.passive_fills == 0

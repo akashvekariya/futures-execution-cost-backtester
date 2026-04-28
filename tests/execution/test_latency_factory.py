@@ -91,3 +91,17 @@ def test_standard_models(default_settings: Settings) -> None:
     models = standard_models(default_settings)
     assert list(models) == ["naive", "taker", "taker+latency", "maker", "maker+latency"]
     assert models["maker+latency"].name == "maker+50ms"
+
+
+def test_delay_target_follows_arrivals() -> None:
+    from edgecosts.execution.latency import delay_target
+
+    target = np.array([1.0, -1.0, 0.0, 1.0])
+    arrival = np.array([1, 2, 2, 3])
+    assert delay_target(target, arrival).tolist() == [0.0, 1.0, 0.0, 1.0]
+
+
+def test_rests_orders_flags(default_settings: Settings) -> None:
+    assert build_fill_model(default_settings, "maker").rests_orders
+    assert not build_fill_model(default_settings, "taker").rests_orders
+    assert not build_fill_model(default_settings, "naive").rests_orders

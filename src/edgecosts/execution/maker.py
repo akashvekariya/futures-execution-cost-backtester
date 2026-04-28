@@ -4,9 +4,12 @@ An order joins the back of the queue at the near touch (buy at the bid, sell
 at the ask), so the displayed size at that moment is the queue ahead of it.
 On later bars:
 
-* if prices trade *through* the order's price, it is filled;
+* if prices trade *through* the order's price, the queue ahead is gone and the
+  bar's aggressive volume on our side reaches the order;
 * if they trade *at* it, a share of that bar's aggressive volume on our side
   (``touch_volume_share``) consumes the queue ahead, then our order;
+* the order fills once the volume that reached it covers its size, so big
+  orders need more volume (capacity is not free);
 * orders ahead of us also cancel at ``queue_cancel_rate`` per bar;
 * if the touch moves away, the order is cancelled and re-joined at the new
   touch at the back of the queue (``reprice``), keeping its original clock;
@@ -60,6 +63,10 @@ class MakerFill:
     @property
     def name(self) -> str:
         return "maker"
+
+    @property
+    def rests_orders(self) -> bool:
+        return True
 
     def fill(self, market: MarketView, target: FloatArray) -> Fills:
         return _MakerSimulation(self, market, effective_target(market, target)).run()
@@ -167,6 +174,14 @@ class _MakerSimulation:
             self.skip = self.tgt[i]
 
     def _check_fill(self, order: _Order, i: int) -> bool:
+        """Advance the order through the queue with bar ``i``'s prints; True once fully filled.
+
+        A print *through* our price means every order ahead of us at that price is gone,
+        and the bar's whole aggressive volume on our side passed our level. A print *at*
+        our price gives us ``touch_volume_share`` of it, after the queue ahead. Either
+        way the order fills only when enough volume has reached it, so a large order
+        needs more than one lucky print (no free capacity).
+        """
         if order.side > 0:
             extreme, aggressive = self.low[i], self.sell_vol[i]
             through = extreme < order.price
@@ -174,14 +189,18 @@ class _MakerSimulation:
             extreme, aggressive = self.high[i], self.buy_vol[i]
             through = extreme > order.price
         if through:
-            return True
-        traded = self.spec.touch_volume_share * aggressive if extreme == order.price else 0.0
-        order.ahead *= 1.0 - self.spec.queue_cancel_rate
-        if traded > order.ahead:
-            order.progress += traded - order.ahead
             order.ahead = 0.0
+            traded = float(aggressive)
+        elif extreme == order.price:
+            order.ahead *= 1.0 - self.spec.queue_cancel_rate
+            traded = self.spec.touch_volume_share * aggressive
         else:
-            order.ahead -= traded
+            order.ahead *= 1.0 - self.spec.queue_cancel_rate
+            traded = 0.0
+        reach = traded - order.ahead
+        order.ahead = max(order.ahead - traded, 0.0)
+        if reach > 0:
+            order.progress += reach
         return order.progress >= order.qty
 
     def _moved_away(self, order: _Order, i: int) -> bool:

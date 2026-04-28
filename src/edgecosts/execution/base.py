@@ -146,6 +146,11 @@ class FillModel(Protocol):
     @property
     def name(self) -> str: ...
 
+    @property
+    def rests_orders(self) -> bool:
+        """True if orders wait in the book (so latency delays the target, not the quotes)."""
+        ...
+
     def fill(self, market: MarketView, target: FloatArray) -> Fills: ...
 
 

@@ -71,9 +71,9 @@
       "trades": 62.0
     },
     "maker+latency": {
-      "edge_ticks": -2.054194,
+      "edge_ticks": -2.070323,
       "fees": 173.6,
-      "total_pnl": -1273.600001,
+      "total_pnl": -1283.600001,
       "trades": 62.0
     },
     "naive": {
