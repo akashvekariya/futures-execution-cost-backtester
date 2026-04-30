@@ -128,10 +128,14 @@ def overfitting_table(summary: Summary) -> str:
 
 
 def _breakeven_cell(curve: pd.DataFrame, execution: str, dim: str, unit: str) -> str:
+    c = curve[(curve["execution"] == execution) & (curve["dimension"] == dim)]
+    c = c.sort_values("value")
+    if c.empty:
+        return "n/a"
+    if c["edge_ticks"].iloc[0] <= 0:
+        return "already negative"
     value = breakeven(curve, execution, dim)
-    if value is None:
-        return "never (within grid)"
-    return "already negative" if value == curve["value"].min() else f"{value:.3g}{unit}"
+    return "never (within grid)" if value is None else f"{value:.3g}{unit}"
 
 
 def stress_table(summary: Summary, curves: pd.DataFrame) -> str:

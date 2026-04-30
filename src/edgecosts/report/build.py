@@ -18,6 +18,23 @@ from edgecosts.research.study import load_summary
 README_START = "<!-- results:start -->"
 README_END = "<!-- results:end -->"
 
+DEVIATIONS = """\
+Thresholds, grids, seed, fill-model labels and the validation protocol are exactly as
+registered. One code change landed after the rule was committed and before the registered
+seed was run (commit `85e9e9f`, "fix: maker latency timing and size-aware passive fills"):
+
+- with latency, a resting order could be filled by prints from its own arrival bar that
+  happened before it joined the queue; latency now delays the target path for resting
+  orders, so only later bars can fill them;
+- a print through the order's price filled any size at once; a large order now needs that
+  much aggressive volume to reach it.
+
+Both were found on the development seed (1234) because the maker cost curves moved the
+wrong way, which is what the curves are for. All development and debugging used that seed;
+the registered seed was run once, end to end, for this report. Interpretation note: the
+embargo is vacuous in forward-only walk-forward folds (training never follows the test
+block) and only bites in the CSCV splits."""
+
 LIMITATIONS = """\
 - **The market is synthetic.** Every number here is a property of the generator in
   `docs/data.md`. The point is the method: the same pipeline on real data would need a
@@ -145,14 +162,14 @@ def render_report(inputs: ReportInputs, rule: DecisionRule, provenance: str) -> 
         + tables.stress_table(s, inputs.curves)
         + "\n\n![Cost sensitivity](figures/cost_sensitivity.png)",
         "## Maker execution diagnostics\n\nHow the queue model treated the most-chosen "
-        "configurations under `maker+latency`.\n\n" + tables.maker_table(inputs.fill_stats, s),
+        "configurations under `maker+latency`. Orders re-join the touch when it moves away, "
+        "so almost all of them fill eventually: the cost of passive execution shows up as "
+        "adverse selection and drift while chasing, not as missed trades. Compare the "
+        "`maker` and `naive` columns above to see how much of the saved spread it eats.\n\n"
+        + tables.maker_table(inputs.fill_stats, s),
         "## Rule checks\n\n" + tables.checks_table(dec),
         "## Limitations\n\n" + LIMITATIONS,
-        "## Deviations from the pre-registration\n\nNone in method or thresholds. All "
-        "development and debugging used a separate seed (1234); the registered seed was "
-        "run once, end to end, for this report. Interpretation notes: the embargo is "
-        "vacuous in forward-only walk-forward folds (training never follows the test "
-        "block) and only bites in the CSCV splits.",
+        "## Deviations from the pre-registration\n\n" + DEVIATIONS,
     ]
     return "\n\n".join(parts) + "\n"
 
