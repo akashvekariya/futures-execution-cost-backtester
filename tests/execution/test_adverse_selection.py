@@ -51,3 +51,16 @@ def test_taker_pays_about_half_the_spread(view: MarketView, medium_settings: Set
     half_spread = float(np.mean((view.ask - view.bid)[idx]) / view.tick_size / 2)
     # half the spread plus a little square-root impact, nothing more
     assert half_spread < cost < half_spread + 0.15
+
+
+def test_markouts_helper_matches_manual(view: MarketView, medium_settings: Settings) -> None:
+    from edgecosts.execution.markouts import markouts
+
+    target = np.where((np.arange(len(view)) // 60) % 2 == 0, 1.0, -1.0)
+    fills = build_fill_model(medium_settings, "maker", latency_ms=0).fill(view, target)
+    curve = markouts(view, fills, [1, 30], passive=True)
+    assert curve[0] < 0  # adversely selected one bar after the fill
+    taker = build_fill_model(medium_settings, "taker", latency_ms=0).fill(view, target)
+    t_curve = markouts(view, taker, [0, 1], passive=False)
+    assert t_curve[0] < -0.4  # a taker starts half a spread under water
+    assert np.isnan(markouts(view, fills, [len(view)], passive=None)[0])

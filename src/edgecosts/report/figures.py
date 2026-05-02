@@ -224,8 +224,8 @@ def roll_adjustment(
     for ts in roll_ts:
         ax.axvline(ts, color=TEXT_2, linewidth=0.8)  # type: ignore[arg-type]
     ax.set_ylabel("index points")
-    ax.set_title("Continuous series across rolls", loc="left")
-    ax.legend(loc="upper left")
+    ax.set_title("Continuous series across rolls (vertical lines: roll dates)", loc="left")
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.12), ncol=2)
     fig.tight_layout()
     return fig
 
