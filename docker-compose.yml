@@ -1,0 +1,15 @@
+# JupyterLab on http://127.0.0.1:18888 (localhost only, no token).
+# Generate data on the host first (`make research`) or inside the container:
+#   docker compose run --rm lab edgecosts generate
+services:
+  lab:
+    build: .
+    image: edge-after-costs:latest
+    container_name: edge-after-costs-lab
+    ports:
+      - "127.0.0.1:18888:8888"
+    volumes:
+      - ./notebooks:/app/notebooks
+      - ./data:/app/data
+      - ./docs:/app/docs
+      - ./configs:/app/configs:ro
