@@ -17,12 +17,14 @@ WORKDIR /app
 COPY pyproject.toml uv.lock README.md ./
 RUN uv sync --frozen --no-dev --group lab --no-install-project
 
-COPY src ./src
-COPY configs ./configs
-COPY scripts ./scripts
-COPY notebooks ./notebooks
-COPY docs ./docs
-RUN uv sync --frozen --no-dev --group lab && chown -R app:app /app
+# The venv stays root-owned and read-only for the app user: a recursive chown would copy
+# the whole environment into a second layer and double the image.
+COPY --chown=app:app src ./src
+COPY --chown=app:app configs ./configs
+COPY --chown=app:app scripts ./scripts
+COPY --chown=app:app notebooks ./notebooks
+COPY --chown=app:app docs ./docs
+RUN uv sync --frozen --no-dev --group lab && chown app:app /app
 
 USER app
 EXPOSE 8888
