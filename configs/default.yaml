@@ -1,4 +1,4 @@
-# edge-after-costs default configuration.
+# futures-execution-cost-backtester default configuration.
 # Every value here is fictional and documented in docs/data.md.
 # The research run behind docs/report.md uses this file unchanged with seed 7.
 

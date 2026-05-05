@@ -128,8 +128,7 @@ that the generator does what it claims; strategies never see it.
 
 ## Calibration history
 
-The values were chosen before any strategy existed (see `git log`). One change was made
-while building the fill models, also before any strategy existed: the first draft had a
+The original study describes one change during fill model development. The first draft had a
 0.25-point tick and free intra-bar wicks. At that tick size the price moved about 3 ticks
 per bar, so every resting order was filled within a bar and passive execution showed no
 adverse selection at all. Moving to a large-tick contract with deep queues, and requiring

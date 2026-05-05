@@ -10,3 +10,10 @@ data
 htmlcov
 .ipynb_checkpoints
 .DS_Store
+
+.env
+.env.*
+!.env.example
+*.pem
+*.p12
+*.key

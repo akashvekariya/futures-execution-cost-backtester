@@ -4,8 +4,8 @@
 services:
   lab:
     build: .
-    image: edge-after-costs:latest
-    container_name: edge-after-costs-lab
+    image: futures-execution-cost-backtester:latest
+    container_name: futures-execution-cost-backtester-lab
     ports:
       - "127.0.0.1:18888:8888"
     volumes:

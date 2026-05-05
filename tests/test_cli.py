@@ -4,6 +4,7 @@ from pathlib import Path
 
 from typer.testing import CliRunner
 
+from edgecosts import PROJECT_NAME, __version__
 from edgecosts.cli import app
 from tests.conftest import CONFIGS
 
@@ -14,7 +15,13 @@ SMALL = str(CONFIGS / "small.yaml")
 def test_version() -> None:
     result = runner.invoke(app, ["version"])
     assert result.exit_code == 0
-    assert result.output.strip()
+    assert result.output.strip() == __version__
+
+
+def test_help_displays_project_name() -> None:
+    result = runner.invoke(app, ["--help"])
+    assert result.exit_code == 0
+    assert PROJECT_NAME in result.output
 
 
 def test_validate() -> None:

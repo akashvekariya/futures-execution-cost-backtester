@@ -1,4 +1,4 @@
-# JupyterLab image for edge-after-costs. Slim base, dependencies from the uv lockfile.
+# JupyterLab image for futures-execution-cost-backtester. Slim base, dependencies from the uv lockfile.
 FROM python:3.12-slim
 
 COPY --from=ghcr.io/astral-sh/uv:0.11.25 /uv /usr/local/bin/uv

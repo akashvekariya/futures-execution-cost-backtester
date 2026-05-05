@@ -1,3 +1,4 @@
-"""edgecosts: does an intraday edge survive realistic fills, queues, latency and fees?"""
+"""Futures Execution Cost Backtester."""
 
-__version__ = "0.1.0"
+PROJECT_NAME = "Futures Execution Cost Backtester"
+__version__ = "0.2.0"

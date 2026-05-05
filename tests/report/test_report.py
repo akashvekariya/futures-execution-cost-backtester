@@ -45,6 +45,8 @@ def test_report_contains_every_section(built) -> None:
         "## Deviations",
     ):
         assert heading in text
+    assert "First appearance in this checkout" in text
+    assert "before any strategy code existed" not in text
     for d in decisions.values():
         assert f"**{d.verdict}**" in text
     assert "Development run" not in text  # the small config keeps the registered seed

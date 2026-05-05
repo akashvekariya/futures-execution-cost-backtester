@@ -4,7 +4,7 @@
 - Context: with a grid, several fill models and many metrics, it is easy to pick the
   combination that tells the story you wanted. Thresholds written into code after the
   results are seen are invisible in review.
-- Decision: `docs/decision-rule.md` was committed before any strategy code existed. It
+- Decision: `docs/decision-rule.md` defines the original research protocol. It
   fixes the seed, the grids, each strategy's execution style, the validation protocol
   and the keep / rework / retire thresholds, in a YAML block that `edgecosts report`
   parses. Development used a different seed (1234); the registered seed was run once.

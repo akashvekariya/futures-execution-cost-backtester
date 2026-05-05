@@ -8,10 +8,10 @@ from typing import Annotated
 
 import typer
 
-from edgecosts import __version__
+from edgecosts import PROJECT_NAME, __version__
 from edgecosts.config import Settings, load_settings
 
-app = typer.Typer(add_completion=False, no_args_is_help=True, help=__doc__)
+app = typer.Typer(add_completion=False, no_args_is_help=True, help=PROJECT_NAME)
 
 DEFAULT_CONFIG = Path("configs/default.yaml")
 ConfigOpt = Annotated[Path, typer.Option("--config", "-c", exists=True, dir_okay=False)]

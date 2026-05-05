@@ -1,12 +1,8 @@
 # Pre-registered decision rule
 
-This file was committed **before any strategy code existed and before any
-backtest was run**. Its commit precedes every strategy, backtest and result
-commit in `git log`, which anyone can check with:
-
-```bash
-git log --format='%h %ad %s' --date=iso -- docs/decision-rule.md src/edgecosts/strategies
-```
+The original study documents this rule as fixed in advance. The source archive
+contains the rule and strategy code together. This repository tracks changes
+from that snapshot onward.
 
 `edgecosts report` parses the YAML block at the bottom of this file and applies
 it mechanically. The thresholds live here, in one place, so they cannot drift

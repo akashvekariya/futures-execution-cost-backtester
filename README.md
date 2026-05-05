@@ -1,19 +1,22 @@
-# edge-after-costs
+# Futures Execution Cost Backtester
 
-**An execution-aware research platform for intraday futures.** It generates a realistic
-synthetic market, runs strategies through pluggable fill models (naive, taker, queue-aware
-maker, latency) with VectorBT doing the accounting, validates them with tools that are hard
-to fool (purged walk-forward, Deflated Sharpe, PBO, session bootstrap, look-ahead
-detection), and ends in a keep / rework / retire decision that was written down before any
-strategy existed.
+How much of a futures signal survives the cost of a trade? Compare midpoint,
+taker, maker and delayed fills on the same synthetic market. The study tracks
+how fees, liquidity and queue position affect returns across held-out sessions.
 
-The thesis: **most intraday edges that look good in a backtest disappear once realistic
-fills, queue position, latency and fees are modelled, and you only find out honestly if
-the validation can't fool you.**
+From the repository root, run the following with Python 3.12 and uv.
+
+~~~bash
+uv sync --frozen
+uv run --frozen futures-execution-cost-backtester generate --config configs/small.yaml --out data/demo
+uv run --frozen edgecosts backtest --config configs/small.yaml --data data/demo
+~~~
+
+The existing `edgecosts` command remains available for notebooks and scripts.
 
 ![Gross vs net edge by fill model](docs/figures/gross_vs_net.png)
 
-## Headline
+## Findings from the archived study
 
 On the registered run (seed 7, 500 sessions of 10-second bars, 81 configurations):
 
@@ -59,19 +62,12 @@ The full report (walk-forward choices, DSR and PBO, stress tests, cost breakeven
 diagnostics, rule checks, limitations and deviations) is in
 [docs/report.md](docs/report.md).
 
-### Pre-registration
+### Decision rule
 
-The decision rule in [docs/decision-rule.md](docs/decision-rule.md) was committed
-**before any strategy code or backtest existed** (commit `60d2861`). It pins the seed, the
-parameter grids, each strategy's execution style, the validation protocol and the
-thresholds, and the report parses its YAML block instead of hard-coding them. Development
-used a separate seed (1234); the registered seed was run once. One fill-model bug found on
-the development seed was fixed after the rule was committed, and the report lists it under
-deviations. Check the order yourself:
-
-```bash
-git log --format='%h %ad %s' --date=iso -- docs/decision-rule.md src/edgecosts/strategies
-```
+The [decision rule](docs/decision-rule.md) specifies the study seed, grids, execution styles,
+validation protocol and thresholds. The archived study used seed 1234 for development and
+seed 7 for the registered run. This import includes both rules and strategies in one snapshot.
+The local Git log records the import date only.
 
 ## Architecture
 
@@ -169,7 +165,7 @@ Thin notebooks that call the package; committed without outputs and executed by
   stripped-notebook check.
 
 ```text
-edge-after-costs/
+futures-execution-cost-backtester/
 ├── configs/            default.yaml (registered run), small.yaml (fast)
 ├── docs/               decision-rule.md, report.md, data.md, adr/, figures/
 ├── notebooks/          01-05, stripped
@@ -205,10 +201,7 @@ costs; the pooled-trial DSR is deliberately conservative. Details are in
    flow parameters to one licensed dataset and rerun the registered study to see which
    conclusions transfer.
 
-## About the author
+## Author
 
-_Placeholder for the owner to fill in._
-
-## License
-
-MIT, see [LICENSE](LICENSE).
+[Akash Vekariya](https://github.com/akashvekariya) created and maintains this project. It is
+distributed under the [MIT license](LICENSE).

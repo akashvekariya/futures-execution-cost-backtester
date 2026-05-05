@@ -1,10 +1,12 @@
 [project]
-name = "edgecosts"
-version = "0.1.0"
-description = "Execution-aware research platform for intraday futures: does the edge survive fills, queues, latency and fees?"
+name = "futures-execution-cost-backtester"
+version = "0.2.0"
+description = "Compare fill models and execution costs for intraday futures on reproducible synthetic data."
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 license = { text = "MIT" }
+authors = [{ name = "Akash Vekariya" }]
+maintainers = [{ name = "Akash Vekariya" }]
 dependencies = [
     "matplotlib>=3.11.2",
     "numpy>=2.5.5",
@@ -17,7 +19,11 @@ dependencies = [
     "vectorbt>=1.2.2",
 ]
 
+[project.urls]
+Repository = "https://github.com/akashvekariya/futures-execution-cost-backtester"
+
 [project.scripts]
+futures-execution-cost-backtester = "edgecosts.cli:app"
 edgecosts = "edgecosts.cli:app"
 
 [build-system]
